@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animedex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --red: #e63946; --red-dark: #b52535; --red-deep: #7a1522;
+      --screen-bg: #0a0a12; --screen-border: #2a2a4a;
+      --text-main: #e8e8ff; --text-dim: #7a7aaa;
+      --accent: #00d4ff; --accent2: #ff6b9d; --btn-bg: #181828;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 30%, #1a0a2a 0%, #050510 70%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Sans JP', sans-serif; padding: 2rem 1rem;
+    }
+
+    .device {
+      width: 380px;
+      background: linear-gradient(160deg, #2a2a44 0%, #1a1a2e 50%, #14141e 100%);
+      border-radius: 24px 24px 36px 36px;
+      border: 2px solid #3a3a5a;
+      box-shadow: 0 0 0 1px #0a0a1a, 0 40px 80px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07);
+      overflow: hidden; padding: 0 0 32px;
+    }
+
+    .device-top {
+      background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+      padding: 20px 24px 16px; border-radius: 22px 22px 0 0;
+      position: relative; border-bottom: 4px solid var(--red-deep);
+    }
+
+    .device-title {
+      font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 900;
+      color: #fff; letter-spacing: 4px; text-shadow: 0 0 20px rgba(255,255,255,.4);
+    }
+    .device-title span { color: #ffd700; }
+
+    .top-lights { position: absolute; top: 18px; right: 20px; display: flex; align-items: center; gap: 8px; }
+    .light-big {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #80eeff, #00aadd);
+      border: 3px solid #006699; box-shadow: 0 0 12px #00d4ff88;
+      animation: blink 2.4s ease-in-out infinite; transition: all .3s;
+    }
+    .light-small { width: 10px; height: 10px; border-radius: 50%; }
+    .light-small.r { background: #ff4444; box-shadow: 0 0 6px #ff4444; }
+    .light-small.y { background: #ffdd00; box-shadow: 0 0 6px #ffdd00; }
+    .light-small.g { background: #44ff88; box-shadow: 0 0 6px #44ff88; }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.55} }
+    @keyframes spin  { to { transform: rotate(360deg); } }
+
+    .hinge {
+      height: 10px; background: linear-gradient(180deg, #111120, #1e1e30);
+      border-top: 1px solid #0a0a16; border-bottom: 1px solid #333350;
+    }
+
+    .screen-wrapper {
+      margin: 20px 24px 0; background: var(--screen-bg);
+      border-radius: 12px; border: 2px solid var(--screen-border);
+      overflow: hidden; box-shadow: inset 0 0 40px rgba(0,212,255,.04), 0 0 0 4px #111120;
+      position: relative;
+    }
+    .screen-wrapper::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,.12) 3px, rgba(0,0,0,.12) 4px);
+      border-radius: 10px;
+    }
+
+    .ticker {
+      background: #0e0e1e; border-bottom: 1px solid var(--screen-border);
+      padding: 4px 10px; display: flex; align-items: center; gap: 6px; overflow: hidden;
+    }
+    .ticker-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); flex-shrink:0; animation:blink 1.2s infinite; }
+    .ticker-text { font-family:'Orbitron',monospace; font-size:9px; color:var(--text-dim); letter-spacing:2px; white-space:nowrap; }
+
+    .screen {
+      min-height: 280px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px 16px; position: relative;
+    }
+
+    .corner { position: absolute; width:14px; height:14px; border-color:var(--accent); border-style:solid; opacity:.4; }
+    .corner-tl { top:6px;    left:6px;  border-width:2px 0 0 2px; }
+    .corner-tr { top:6px;    right:6px; border-width:2px 2px 0 0; }
+    .corner-bl { bottom:6px; left:6px;  border-width:0 0 2px 2px; }
+    .corner-br { bottom:6px; right:6px; border-width:0 2px 2px 0; }
+
+    .anime-id { font-family:'Orbitron',monospace; font-size:11px; color:var(--accent); letter-spacing:2px; opacity:.7; margin-bottom:4px; }
+
+    .anime-poster {
+      width:120px; height:168px; object-fit:cover; border-radius:8px;
+      border:2px solid var(--screen-border); box-shadow:0 0 20px rgba(0,212,255,.2);
+      margin-bottom:12px; display:none;
+    }
+    .anime-poster.loaded { display: block; }
+
+    .poster-placeholder {
+      width:120px; height:168px; border-radius:8px; border:2px dashed #2a2a4a;
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:12px; color:var(--text-dim); font-size:28px;
+    }
+
+    .spinner { width:28px; height:28px; border:3px solid #1a1a3a; border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+
+    .anime-title { font-size:12px; font-weight:700; color:var(--text-main); text-align:center; max-width:210px; line-height:1.4; margin-bottom:6px; min-height:16px; }
+
+    .anime-meta { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:8px; }
+    .tag { font-size:10px; padding:2px 7px; border-radius:20px; font-weight:700; letter-spacing:.5px; }
+    .tag-score  { background:#1a2a1a; color:#44ff88;       border:1px solid #1e4a1e; }
+    .tag-eps    { background:#1a1a2a; color:var(--accent);  border:1px solid #1a2a4a; }
+    .tag-year   { background:#2a1a1a; color:var(--accent2); border:1px solid #4a1a2a; }
+    .tag-status { background:#1a2a2a; color:#ffd700;        border:1px solid #2a3a1a; }
+
+    .anime-synopsis { font-size:11px; color:var(--text-dim); text-align:center; max-width:220px; line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+    /* nav counter */
+    .nav-counter { font-family:'Orbitron',monospace; font-size:9px; color:var(--text-dim); letter-spacing:1px; margin-bottom:4px; }
+
+    .search-section { margin: 16px 24px 0; }
+    .search-box { display:flex; align-items:center; background:var(--btn-bg); border:1px solid #2e2e4e; border-radius:8px; overflow:hidden; transition:border-color .2s; }
+    .search-box:focus-within { border-color:var(--accent); box-shadow:0 0 0 2px rgba(0,212,255,.15); }
+    .search-icon { padding:0 10px 0 12px; color:var(--text-dim); display:flex; align-items:center; }
+    .search-input { flex:1; background:transparent; border:none; outline:none; padding:10px 4px; font-family:'Noto Sans JP',sans-serif; font-size:13px; color:var(--text-main); caret-color:var(--accent); }
+    .search-input::placeholder { color:var(--text-dim); font-size:12px; }
+    .search-btn { background:var(--red-dark); border:none; color:#fff; padding:10px 14px; cursor:pointer; font-size:13px; font-weight:700; font-family:'Orbitron',monospace; letter-spacing:1px; transition:background .15s; }
+    .search-btn:hover { background:var(--red); }
+    .search-btn:active { background:var(--red-deep); }
+
+    .nav-section { margin:14px 24px 0; display:flex; gap:12px; }
+    .nav-btn {
+      flex:1; background:linear-gradient(180deg,#252538,#1a1a2c);
+      border:1px solid #3a3a58; border-bottom:3px solid #0e0e1c;
+      border-radius:8px; color:var(--text-main); font-family:'Orbitron',monospace;
+      font-size:11px; font-weight:700; letter-spacing:2px; padding:10px 0;
+      cursor:pointer; transition:all .12s; display:flex; align-items:center; justify-content:center; gap:6px;
+    }
+    .nav-btn:hover { background:linear-gradient(180deg,#2e2e4a,#222238); border-color:var(--accent); color:var(--accent); }
+    .nav-btn:active { transform:translateY(2px); border-bottom-width:1px; }
+    .nav-btn:disabled { opacity:.35; cursor:default; border-color:#2a2a3a; }
+
+    .bottom-area { margin:18px 24px 0; display:flex; align-items:center; justify-content:space-between; }
+    .dpad { width:64px; height:64px; position:relative; flex-shrink:0; }
+    .dpad-h,.dpad-v { position:absolute; background:#111120; border:1px solid #2a2a3a; border-radius:3px; }
+    .dpad-h { width:100%; height:33%; top:33%; left:0; }
+    .dpad-v { width:33%; height:100%; top:0; left:33%; }
+    .dpad-center { position:absolute; width:33%; height:33%; top:33%; left:33%; background:#1a1a2a; border-radius:2px; z-index:2; }
+    .action-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .action-btn { width:28px; height:28px; border-radius:50%; border:1px solid #3a3a5a; font-size:10px; font-weight:700; cursor:default; display:flex; align-items:center; justify-content:center; }
+    .action-btn.a { background:#1a3a1a; color:#44ff88; }
+    .action-btn.b { background:#3a1a1a; color:#ff6666; }
+    .action-btn.x { background:#1a1a3a; color:#6699ff; }
+    .action-btn.y { background:#2a2a1a; color:#ffcc44; }
+    .speaker { display:flex; flex-direction:column; gap:4px; opacity:.4; }
+    .speaker-line { width:36px; height:2px; background:#3a3a5a; border-radius:1px; }
+  </style>
+</head>
+<body>
+<div class="device">
+  <div class="device-top">
+    <div class="device-title">ANIME<span>DEX</span></div>
+    <div class="top-lights">
+      <div class="light-big" id="statusLight"></div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="light-small r"></div>
+        <div class="light-small y"></div>
+        <div class="light-small g"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hinge"></div>
+
+  <div class="screen-wrapper">
+    <div class="ticker">
+      <div class="ticker-dot"></div>
+      <div class="ticker-text" id="tickerText">ANIMEDEX v2.0 — JIKAN API — MYANIMELIST DATA</div>
+    </div>
+    <div class="screen" id="screen">
+      <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+      <div class="anime-id" id="animeId">#0001</div>
+      <div class="poster-placeholder" id="posterPH"><div class="spinner"></div></div>
+      <img class="anime-poster" id="animePoster" src="" alt="capa do anime">
+      <div class="anime-title" id="animeTitle">Carregando...</div>
+      <div class="anime-meta" id="animeMeta"></div>
+      <div class="anime-synopsis" id="animeSynopsis"></div>
+    </div>
+  </div>
+
+  <div class="search-section">
+    <div class="search-box">
+      <div class="search-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <input class="search-input" id="searchInput" type="search" placeholder="Nome ou número de ordem (1, 2, 3…)" autocomplete="off">
+      <button class="search-btn" id="searchBtn">GO</button>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <button class="nav-btn" id="prevBtn">◂ PREV</button>
+    <button class="nav-btn" id="nextBtn">NEXT ▸</button>
+  </div>
+
+  <div class="bottom-area">
+    <div class="dpad"><div class="dpad-h"></div><div class="dpad-v"></div><div class="dpad-center"></div></div>
+    <div class="speaker"><div class="speaker-line"></div><div class="speaker-line"></div><div class="speaker-line"></div><div class="speaker-line"></div><div class="speaker-line"></div></div>
+    <div class="action-btns">
+      <div class="action-btn x">X</div><div class="action-btn y">Y</div>
+      <div class="action-btn b">B</div><div class="action-btn a">A</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const searchInput   = document.getElementById('searchInput');
+const searchBtn     = document.getElementById('searchBtn');
+const prevBtn       = document.getElementById('prevBtn');
+const nextBtn       = document.getElementById('nextBtn');
+const animeIdEl     = document.getElementById('animeId');
+const animePoster   = document.getElementById('animePoster');
+const posterPH      = document.getElementById('posterPH');
+const animeTitle    = document.getElementById('animeTitle');
+const animeMeta     = document.getElementById('animeMeta');
+const animeSynopsis = document.getElementById('animeSynopsis');
+const tickerText    = document.getElementById('tickerText');
+const statusLight   = document.getElementById('statusLight');
+
+// Estado de navegação sequencial por índice global
+// Usamos a rota /anime?order_by=popularity&sort=asc para ter lista contínua sem lacunas
+let globalIndex = 0;   // índice global (0, 1, 2, 3 ...)
+let pageCache   = {};  // cache: página -> array de animes
+let busy        = false;
+const PER_PAGE  = 25;
+
+// Modo de busca: 'list' (navegação sequencial) ou 'search' (resultado de busca por nome)
+let mode = 'list';
+let searchResults = [];
+let searchIndex  = 0;
+
+// ── UI helpers ────────────────────────────────────────
+function setLoading(on) {
+  busy = on;
+  prevBtn.disabled = on;
+  nextBtn.disabled = on;
+  searchBtn.disabled = on;
+  statusLight.style.background = on
+    ? 'radial-gradient(circle at 35% 35%, #ffdd80, #ffaa00)'
+    : 'radial-gradient(circle at 35% 35%, #80eeff, #00aadd)';
+  statusLight.style.boxShadow = on
+    ? '0 0 12px #ffaa0088'
+    : '0 0 12px #00d4ff88';
+}
+
+function showLoading() {
+  animePoster.classList.remove('loaded');
+  animePoster.src = '';
+  posterPH.innerHTML = '<div class="spinner"></div>';
+  posterPH.style.display = 'flex';
+  animeTitle.textContent = 'Carregando...';
+  animeMeta.innerHTML = '';
+  animeSynopsis.textContent = '';
+  animeIdEl.textContent = '...';
+}
+
+function showError(msg) {
+  animePoster.classList.remove('loaded');
+  animePoster.src = '';
+  posterPH.innerHTML = '⚠️';
+  posterPH.style.display = 'flex';
+  animeTitle.innerHTML = '<span style="color:#e63946;font-family:Orbitron,monospace;font-size:11px;letter-spacing:2px">' + msg + '</span>';
+  animeMeta.innerHTML = '';
+  animeSynopsis.textContent = '';
+}
+
+// ── API fetch com proxies de fallback ─────────────────
+async function apiFetch(url) {
+  // 1) direto
+  try {
+    const r = await fetch(url);
+    if (r.ok) return r.json();
+  } catch(_) {}
+  // 2) corsproxy.io
+  try {
+    const r = await fetch('https://corsproxy.io/?' + encodeURIComponent(url));
+    if (r.ok) return r.json();
+  } catch(_) {}
+  // 3) allorigins
+  try {
+    const r = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(url));
+    if (r.ok) { const w = await r.json(); return JSON.parse(w.contents); }
+  } catch(_) {}
+  throw new Error('Sem conexão com a API');
+}
+
+// ── Busca página da lista geral (cache) ───────────────
+async function getPage(pageNum) {
+  if (pageCache[pageNum]) return pageCache[pageNum];
+  const url = 'https://api.jikan.moe/v4/anime?order_by=popularity&sort=asc&page=' + pageNum + '&limit=' + PER_PAGE + '&type=tv&min_score=1';
+  const json = await apiFetch(url);
+  if (!json || !json.data || json.data.length === 0) throw new Error('Página vazia');
+  pageCache[pageNum] = json.data;
+  return json.data;
+}
+
+// ── Navega para o anime no índice global ─────────────
+async function goToIndex(idx) {
+  if (idx < 0) idx = 0;
+  setLoading(true);
+  showLoading();
+  mode = 'list';
+  try {
+    const pageNum   = Math.floor(idx / PER_PAGE) + 1;
+    const itemIndex = idx % PER_PAGE;
+    const items     = await getPage(pageNum);
+    // se itemIndex além do tamanho da página, ajusta
+    const anime = items[Math.min(itemIndex, items.length - 1)];
+    globalIndex = idx;
+    renderAnime(anime, idx + 1);
+  } catch(e) {
+    showError('ERRO DE CONEXÃO');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── Busca por nome ────────────────────────────────────
+async function searchByName(name) {
+  setLoading(true);
+  showLoading();
+  mode = 'search';
+  try {
+    const json = await apiFetch(
+      'https://api.jikan.moe/v4/anime?q=' + encodeURIComponent(name) + '&limit=25&sfw=false'
+    );
+    if (!json || !json.data || json.data.length === 0) {
+      showError('NÃO ENCONTRADO');
+      setLoading(false);
+      return;
+    }
+    searchResults = json.data;
+    searchIndex   = 0;
+    renderAnime(searchResults[0], 1, searchResults.length);
+  } catch(e) {
+    showError('ERRO DE CONEXÃO');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── Render ────────────────────────────────────────────
+function renderAnime(data, displayNum, totalInSearch) {
+  const num = displayNum || 1;
+  animeIdEl.textContent = '#' + String(num).padStart(4, '0');
+
+  // imagem
+  const imgUrl =
+    data.images?.webp?.large_image_url ||
+    data.images?.jpg?.large_image_url  ||
+    data.images?.webp?.image_url       ||
+    data.images?.jpg?.image_url        || '';
+
+  animePoster.onload = function() {
+    animePoster.classList.add('loaded');
+    posterPH.style.display = 'none';
+  };
+  animePoster.onerror = function() {
+    posterPH.innerHTML = '📺';
+    posterPH.style.display = 'flex';
+  };
+
+  if (imgUrl) {
+    animePoster.src = imgUrl;
+  } else {
+    posterPH.innerHTML = '📺';
+    posterPH.style.display = 'flex';
+  }
+
+  // título
+  animeTitle.textContent = data.title_portuguese || data.title_english || data.title || '—';
+
+  // tags
+  const score  = data.score    ? '<span class="tag tag-score">⭐ ' + data.score + '</span>' : '';
+  const eps    = data.episodes ? '<span class="tag tag-eps">' + data.episodes + ' ep</span>' : '';
+  const yr     = data.year || data.aired?.prop?.from?.year;
+  const year   = yr ? '<span class="tag tag-year">' + yr + '</span>' : '';
+  const stMap  = { 'Currently Airing': 'EM AR', 'Finished Airing': 'COMPLETO', 'Not yet aired': 'EM BREVE' };
+  const stLabel = stMap[data.status] || '';
+  const status = stLabel ? '<span class="tag tag-status">' + stLabel + '</span>' : '';
+  animeMeta.innerHTML = score + eps + year + status;
+
+  // sinopse
+  animeSynopsis.textContent = (data.synopsis || 'Sinopse não disponível.')
+    .replace(/\[Written by[^\]]*\]/g, '').trim();
+
+  // ticker
+  const genres = (data.genres || []).map(g => g.name).join(', ') || 'Anime';
+  tickerText.textContent = (data.title_english || data.title) + ' — ' + genres;
+}
+
+// ── Eventos ───────────────────────────────────────────
+prevBtn.addEventListener('click', () => {
+  if (busy) return;
+  if (mode === 'search') {
+    if (searchIndex > 0) {
+      searchIndex--;
+      setLoading(true);
+      renderAnime(searchResults[searchIndex], searchIndex + 1, searchResults.length);
+      setLoading(false);
+    }
+  } else {
+    if (globalIndex > 0) goToIndex(globalIndex - 1);
+  }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (busy) return;
+  if (mode === 'search') {
+    if (searchIndex < searchResults.length - 1) {
+      searchIndex++;
+      setLoading(true);
+      renderAnime(searchResults[searchIndex], searchIndex + 1, searchResults.length);
+      setLoading(false);
+    }
+  } else {
+    goToIndex(globalIndex + 1);
+  }
+});
+
+searchBtn.addEventListener('click', () => {
+  const val = searchInput.value.trim();
+  if (!val) return;
+  searchInput.value = '';
+
+  // número = pula direto para aquela posição na lista
+  const num = parseInt(val, 10);
+  if (/^\d+$/.test(val) && num >= 1) {
+    mode = 'list';
+    goToIndex(num - 1);
+  } else {
+    searchByName(val);
+  }
+});
+
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchBtn.click(); });
+
+// ── Init ──────────────────────────────────────────────
+goToIndex(0);
+</script>
+</body>
+</html>
